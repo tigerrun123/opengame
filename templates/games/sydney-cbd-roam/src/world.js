@@ -5,12 +5,22 @@ import {
   asLine,
   asPolygons,
   BBOX,
-  hashHue,
   project,
   signedArea
 } from "./geo.js";
 import { OPERA_PODIUM_HEIGHT } from "./opera.js";
 import { buildCityState, nearestStreet as nearestStreetIndexed } from "./sim/city.js";
+import {
+  ROOF_TILE_M,
+  SHOP_H,
+  SHOP_TILE_M,
+  WALL_TILE_M,
+  addWallQuad,
+  classifyFacade,
+  finishAccum,
+  newAccum,
+  setRoofUv
+} from "./facades.js";
 const ROAD_WIDTH = {
   motorway: 16,
   motorway_link: 8,
@@ -34,10 +44,7 @@ const ROAD_WIDTH = {
   track: 3.2,
   corridor: 2
 };
-const GLASS = ["#5c7382", "#4e6876", "#6a7f8c", "#3f5664", "#708892"];
-const STONE = ["#c9b392", "#d8c4a4", "#b89d78", "#cfc0a6", "#a89070"];
-const MID = ["#9aa0a6", "#8a8680", "#b0a79a", "#7d8389", "#968c82"];
-function buildWorld(data) {
+function buildWorld(data, facades) {
   const city = buildCityState(data);
   const group = new THREE.Group();
   const collision = city.collision;
@@ -46,7 +53,9 @@ function buildWorld(data) {
   group.add(ground);
   const parkGeoms = [];
   const waterGeoms = [];
-  const buildingBuckets = new Map();
+  const wallAcc = new Map();
+  const shopAcc = newAccum();
+  const roofGeoms = { tiles: [], concrete: [] };
   const roadMajor = [];
   const roadMinor = [];
   const roadFoot = [];
@@ -62,15 +71,7 @@ function buildWorld(data) {
       const g = flatPolygons(feature, 0.01);
       if (g) waterGeoms.push(g);
     } else if (kind === "building") {
-      const built = extrudeBuilding(feature);
-      for (const [color, geom] of built) {
-        let arr = buildingBuckets.get(color);
-        if (!arr) {
-          arr = [];
-          buildingBuckets.set(color, arr);
-        }
-        arr.push(geom);
-      }
+      extrudeBuilding(feature, wallAcc, roofGeoms, shopAcc);
     } else if (kind === "road") {
       const hw = feature.properties.highway ?? "unclassified";
       if (skipHighways.has(hw)) continue;
@@ -104,8 +105,28 @@ function buildWorld(data) {
   addMerged(group, roadMinor, new THREE.MeshLambertMaterial({ color: "#3a3a3c" }));
   addMerged(group, roadMajor, new THREE.MeshLambertMaterial({ color: "#2b2c30" }));
   addMerged(group, markings, new THREE.MeshLambertMaterial({ color: "#d6c281" }));
-  for (const [color, geoms] of buildingBuckets) {
-    addMerged(group, geoms, new THREE.MeshLambertMaterial({ color }));
+  if (facades) {
+    for (const style of Object.keys(WALL_TILE_M)) {
+      const acc = wallAcc.get(style);
+      if (!acc) continue;
+      const geom = finishAccum(acc);
+      if (geom) {
+        const mesh = new THREE.Mesh(geom, facades.walls[style]);
+        mesh.castShadow = false;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+      }
+    }
+    const shopGeom = finishAccum(shopAcc);
+    if (shopGeom) {
+      const mesh = new THREE.Mesh(shopGeom, facades.shop);
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+    for (const style of Object.keys(ROOF_TILE_M)) {
+      addMerged(group, roofGeoms[style], facades.roofs[style]);
+    }
   }
   return { group, collision, roads, counts: data.meta.counts, extent, start: city.start, city };
 }
@@ -186,42 +207,70 @@ function flatPolygons(feature, y) {
   for (const g of geoms) g.dispose();
   return merged;
 }
-function buildingColor(feature) {
-  const h = feature.properties.height ?? 12;
-  const id = feature.properties.osm ?? "x";
-  const u = hashHue(id);
-  if (h >= 80) return GLASS[Math.floor(u * GLASS.length)];
-  if (h >= 28) return MID[Math.floor(u * MID.length)];
-  if (u < 0.72) return STONE[Math.floor(u * STONE.length)];
-  return MID[Math.floor(u * MID.length)];
+function getOrCreate(map, style) {
+  let acc = map.get(style);
+  if (!acc) {
+    acc = newAccum();
+    map.set(style, acc);
+  }
+  return acc;
 }
-function extrudeBuilding(feature) {
+function orientedRings(rings) {
+  const out = [];
+  for (let h = 0; h < rings.length; h++) {
+    const pts = projectRing(rings[h]);
+    if (pts.length < 3) continue;
+    const area = signedArea(pts);
+    if (h === 0) {
+      if (area > 0) pts.reverse();
+    } else if (area < 0) {
+      pts.reverse();
+    }
+    out.push(pts);
+  }
+  return out;
+}
+function addRingWalls(acc, ring, y0, y1, scaleU, scaleV, tint, vMode = "world") {
+  const n = ring.length;
+  for (let i = 0; i < n; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % n];
+    addWallQuad(acc, a.x, a.z, b.x, b.z, y0, y1, scaleU, scaleV, tint, vMode);
+  }
+}
+function extrudeBuilding(feature, wallAcc, roofGeoms, shopAcc) {
   const polys = asPolygons(feature);
   const isOpera = feature.properties.osm === "relation/9596872";
+  const pick = classifyFacade(feature);
   const height = isOpera ? OPERA_PODIUM_HEIGHT : Math.max(3, feature.properties.height ?? 12);
   const minH = Math.max(0, feature.properties.minHeight ?? 0);
-  const depth = Math.max(2.4, height - minH);
-  const color = isOpera ? "#c4a183" : buildingColor(feature);
-  const out = [];
+  const top = Math.max(minH + 2.4, height);
+  const shop = pick.shop && !isOpera && top - minH > SHOP_H + 2.4;
+  const shopTop = shop ? minH + SHOP_H : minH;
+  const wallScale = WALL_TILE_M[pick.wall];
+  const walls = getOrCreate(wallAcc, pick.wall);
   for (const rings of polys) {
-    const outer = projectRing(rings[0]);
-    if (outer.length < 3) continue;
+    const oriented = orientedRings(rings);
+    if (!oriented.length) continue;
+    for (const ring of oriented) {
+      if (shop) {
+        addRingWalls(shopAcc, ring, minH, shopTop, SHOP_TILE_M.u, SHOP_TILE_M.v, pick.tint, "band");
+        addRingWalls(walls, ring, shopTop, top, wallScale.u, wallScale.v, pick.tint);
+      } else {
+        addRingWalls(walls, ring, minH, top, wallScale.u, wallScale.v, pick.tint);
+      }
+    }
     const shape = shapeFromRings(rings);
     if (!shape) continue;
     try {
-      const geom = new THREE.ExtrudeGeometry(shape, {
-        depth,
-        bevelEnabled: false,
-        steps: 1,
-        curveSegments: 1
-      });
-      geom.translate(0, 0, minH);
+      const geom = new THREE.ShapeGeometry(shape);
       geom.rotateX(-Math.PI / 2);
-      out.push([color, geom]);
+      geom.translate(0, top + 0.02, 0);
+      setRoofUv(geom, ROOF_TILE_M[pick.roof], pick.tint);
+      roofGeoms[pick.roof].push(geom);
     } catch {
     }
   }
-  return out;
 }
 function makeRibbon(pts, width, y) {
   if (pts.length < 2 || width <= 0) return null;

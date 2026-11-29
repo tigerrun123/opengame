@@ -16,6 +16,7 @@ import { Simulator, TASKS } from "./sim/engine.js";
 import { snapToRoad } from "./sim/city.js";
 import { buildJewelryStore, itemLabel, STORE } from "./jewelry.js";
 import { buildOperaHouse, buildHarbour, HARBOUR } from "./opera.js";
+import { applyAnisotropy, loadFacadeMaterials, setFacadeNight } from "./facades.js";
 const canvas = document.getElementById("view");
 const loader = document.getElementById("loader");
 const hudRoot = document.getElementById("hud");
@@ -101,14 +102,21 @@ async function boot() {
   scene.fog = new THREE.Fog(12046304, 220, 1650);
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 4e3);
   camera.position.set(0, 8, 16);
-  scene.add(new THREE.HemisphereLight(12047600, 6969920, 0.85));
-  scene.add(makeSun());
-  scene.add(new THREE.AmbientLight(16773853, 0.28));
-  scene.add(makeSky());
+  const hemi = new THREE.HemisphereLight(12047600, 6969920, 0.85);
+  const sun = makeSun();
+  const amb = new THREE.AmbientLight(16773853, 0.28);
+  scene.add(hemi);
+  scene.add(sun);
+  scene.add(amb);
+  const sky = makeSky();
+  scene.add(sky);
   const data = await loadCity((d, total) => loaderSub.textContent = t("loadingChunk", { d, t: total }));
   loaderSub.textContent = t("building");
   await new Promise((r) => setTimeout(r, 0));
-  const world = buildWorld(data);
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const facades = await loadFacadeMaterials(anisotropy);
+  applyAnisotropy(facades, anisotropy);
+  const world = buildWorld(data, facades);
   scene.add(world.group);
   const harbour = buildHarbour(HARBOUR.map(([lon, lat]) => project(lon, lat)));
   if (harbour) scene.add(harbour);
@@ -220,6 +228,19 @@ async function boot() {
   let camInitialized = false;
   const params = new URLSearchParams(location.search);
   const shot = params.get("shot");
+  const night = params.get("night") === "1";
+  if (night) {
+    setFacadeNight(facades, true);
+    sun.intensity = 0.18;
+    sun.color.set(8952268);
+    hemi.intensity = 0.28;
+    amb.intensity = 0.08;
+    amb.color.set(3359846);
+    scene.background = new THREE.Color("#0b1220");
+    scene.fog = new THREE.Fog(725536, 80, 900);
+    renderer.setClearColor(725536, 1);
+    renderer.toneMappingExposure = 0.85;
+  }
   let fixedCam = null;
   function placeWalker(x, z, yaw, pitch = 0.12) {
     driving = false;
@@ -277,11 +298,28 @@ async function boot() {
       fixedCam = { pos: new THREE.Vector3(look.x - 260, 70, look.z + 120), look: new THREE.Vector3(look.x, 18, look.z), fov: 55 };
       return;
     }
+    if (shot === "street") {
+      const p = project(151.20715, -33.8682);
+      placeWalker(p.x, p.z, 0.02, 0.1);
+      fixedCam = { pos: new THREE.Vector3(p.x - 2, 2.6, p.z + 6), look: new THREE.Vector3(p.x + 6, 36, p.z - 90), fov: 60 };
+      return;
+    }
+    if (shot === "townhall") {
+      const p = project(151.2067, -33.87375);
+      placeWalker(p.x, p.z, 0.02, 0.06);
+      fixedCam = { pos: new THREE.Vector3(p.x + 1, 2.8, p.z + 4), look: new THREE.Vector3(p.x - 6, 18, p.z - 45), fov: 62 };
+      return;
+    }
+    if (shot === "quay") {
+      const storePt = project(151.2128, -33.85971);
+      fixedCam = { pos: new THREE.Vector3(storePt.x - 58, 7.5, storePt.z + 28), look: new THREE.Vector3(storePt.x + 18, 16, storePt.z - 55), fov: 58 };
+      return;
+    }
     if (shot === "aerial") {
       const look = project(151.2095, -33.8665);
       camera.position.set(40, 420, -620);
       camera.lookAt(look.x, 40, look.z);
-      scene.fog = new THREE.Fog(12966118, 400, 2800);
+      if (!night) scene.fog = new THREE.Fog(12966118, 400, 2800);
       return;
     }
     if (shot === "drive") {
@@ -506,7 +544,7 @@ async function boot() {
       store: { inside: store.isInside(driving ? car.x : walker.x, driving ? car.z : walker.z), nearItem: nearItem?.id ?? null },
       lang: LANG
     }),
-    getStats: () => ({ tick, features: data.features.length, buildings: world.counts.building ?? 0 }),
+    getStats: () => ({ tick, features: data.features.length, buildings: world.counts.building ?? 0, fps, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
     sendAction: (action) => {
       if (action?.type === "toggleMode") {
         tryToggleMode();
@@ -548,6 +586,9 @@ async function boot() {
   hudRoot.hidden = false;
   const clock = new THREE.Clock();
   let frames = 0;
+  let fps = 0;
+  let fpsFrames = 0;
+  let fpsTime = 0;
   function frame() {
     const dt = clock.getDelta();
     const input = readInput();
@@ -603,6 +644,18 @@ async function boot() {
     showPanel(nearItem);
     renderer.render(scene, camera);
     frames++;
+    fpsFrames++;
+    fpsTime += dt;
+    if (fpsTime >= 0.5) {
+      fps = fpsFrames / fpsTime;
+      fpsFrames = 0;
+      fpsTime = 0;
+      window.__SYDNEY_STATS__ = {
+        fps: Math.round(fps * 10) / 10,
+        calls: renderer.info.render.calls,
+        tris: renderer.info.render.triangles
+      };
+    }
     if (frames === 3) window.__SYDNEY_READY__ = true;
     requestAnimationFrame(frame);
   }
