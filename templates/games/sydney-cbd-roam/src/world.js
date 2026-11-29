@@ -9,6 +9,7 @@ import {
   project,
   signedArea
 } from "./geo.js";
+import { OPERA_PODIUM_HEIGHT } from "./opera.js";
 import { buildCityState, nearestStreet as nearestStreetIndexed } from "./sim/city.js";
 const ROAD_WIDTH = {
   motorway: 16,
@@ -96,8 +97,9 @@ function buildWorld(data) {
       }
     }
   }
-  addMerged(group, parkGeoms, new THREE.MeshLambertMaterial({ color: "#3f8f54" }));
-  addMerged(group, waterGeoms, new THREE.MeshLambertMaterial({ color: "#2b7c9a", transparent: true, opacity: 0.92 }));
+  const flat = (o) => ({ polygonOffset: true, polygonOffsetFactor: o, polygonOffsetUnits: o });
+  addMerged(group, parkGeoms, new THREE.MeshLambertMaterial({ color: "#3f8f54", ...flat(4) }));
+  addMerged(group, waterGeoms, new THREE.MeshLambertMaterial({ color: "#2b7c9a", ...flat(2) }));
   addMerged(group, roadFoot, new THREE.MeshLambertMaterial({ color: "#6d6860" }));
   addMerged(group, roadMinor, new THREE.MeshLambertMaterial({ color: "#3a3a3c" }));
   addMerged(group, roadMajor, new THREE.MeshLambertMaterial({ color: "#2b2c30" }));
@@ -127,11 +129,11 @@ function makeGround() {
   geom.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(
     geom,
-    new THREE.MeshLambertMaterial({ color: "#5a564c" })
+    new THREE.MeshLambertMaterial({ color: "#5a564c", polygonOffset: true, polygonOffsetFactor: 8, polygonOffsetUnits: 8 })
   );
   const cx = (sw.x + ne.x) / 2;
   const cz = (sw.z + ne.z) / 2;
-  mesh.position.set(cx, 0, cz);
+  mesh.position.set(cx, -0.08, cz);
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -195,10 +197,11 @@ function buildingColor(feature) {
 }
 function extrudeBuilding(feature) {
   const polys = asPolygons(feature);
-  const height = Math.max(3, feature.properties.height ?? 12);
+  const isOpera = feature.properties.osm === "relation/9596872";
+  const height = isOpera ? OPERA_PODIUM_HEIGHT : Math.max(3, feature.properties.height ?? 12);
   const minH = Math.max(0, feature.properties.minHeight ?? 0);
   const depth = Math.max(2.4, height - minH);
-  const color = buildingColor(feature);
+  const color = isOpera ? "#c4a183" : buildingColor(feature);
   const out = [];
   for (const rings of polys) {
     const outer = projectRing(rings[0]);

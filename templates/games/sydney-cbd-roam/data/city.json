@@ -6,16 +6,16 @@
  "bbox": [
   151.198,
   -33.885,
-  151.218,
-  -33.858
+  151.2195,
+  -33.8535
  ],
  "meta": {
-  "source": "https://api.openstreetmap.org/api/0.6/map (tiled; Overpass unreachable)",
+  "source": "https://api.openstreetmap.org/api/0.6/map (tiled; Overpass unreachable); extended 151.207,-33.861,151.2195,-33.8535 (Bennelong Point) via api/0.6/map",
   "counts": {
-   "building": 3483,
-   "park": 675,
+   "building": 3545,
+   "park": 686,
    "water": 72,
-   "road": 9378
+   "road": 9618
   },
   "nodes": 93828,
   "ways": 17220,

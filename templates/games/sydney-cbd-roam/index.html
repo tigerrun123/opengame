@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <title>Sydney CBD Roam — Landmark Tour</title>
-    <meta name="description" content="Drive and walk a 3D Sydney CBD generated from OpenStreetMap data and check in at ten landmarks." />
+    <meta name="description" content="Drive and walk a 3D Sydney CBD generated from OpenStreetMap data and check in at twelve landmarks, including the Sydney Opera House and a walk-in jewellery store." />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
   </head>
@@ -23,12 +23,20 @@
         <div class="place">Sydney CBD</div>
         <div id="mode-label" class="mode">DRIVING</div>
         <div class="tour">
-          <div class="tour-head"><span id="tour-title">Landmark Tour</span> <b id="tour-count">0/10</b> <span id="tour-time">0:00</span></div>
+          <div class="tour-head"><span id="tour-title">Landmark Tour</span> <b id="tour-count">0/12</b> <span id="tour-time">0:00</span></div>
           <div id="tour-next" class="tour-next"></div>
         </div>
       </div>
       <div class="hud-top-right">
         <canvas id="minimap" width="220" height="220"></canvas>
+        <button id="to-store" class="to-store" type="button">💎 Jewelry store (J)</button>
+      </div>
+      <div id="shop-panel" class="shop-panel" hidden>
+        <div id="shop-brand" class="shop-brand">Jewelry Studio · 珠宝工作室</div>
+        <div id="shop-name" class="shop-name"></div>
+        <div id="shop-mat" class="shop-mat"></div>
+        <div id="shop-price" class="shop-price"></div>
+        <a id="shop-link" class="shop-link" href="#">View online</a>
       </div>
       <div class="hud-bottom-left">
         <div class="speed-wrap">
@@ -53,6 +61,7 @@
       <div class="touch-actions">
         <button data-key="Space" aria-label="brake">■</button>
         <button data-key="KeyF" aria-label="enter or exit car">F</button>
+        <button data-key="KeyJ" aria-label="teleport to the jewelry store">💎</button>
       </div>
     </div>
     <div id="win" class="win" hidden>

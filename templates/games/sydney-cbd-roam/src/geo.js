@@ -2,8 +2,9 @@
 const BBOX = {
   south: -33.885,
   west: 151.198,
-  north: -33.858,
-  east: 151.218
+  north: -33.8535,
+  // extended north/east to Bennelong Point (Sydney Opera House)
+  east: 151.2195
 };
 const ORIGIN = { lat: -33.86755, lon: 151.20715 };
 const M_PER_DEG_LAT = 110574;

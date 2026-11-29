@@ -15,7 +15,10 @@ const LANDMARKS = [
   { id: "the-rocks", zh: "\u5CA9\u77F3\u533A", en: "The Rocks", lat: -33.8597, lon: 151.2085 },
   { id: "barangaroo", zh: "\u5DF4\u5170\u52A0\u9C81", en: "Barangaroo", lat: -33.8598, lon: 151.202 },
   { id: "wynyard", zh: "\u6E29\u4E9A\u5FB7", en: "Wynyard", lat: -33.8657, lon: 151.2058 },
-  { id: "darling-harbour", zh: "\u8FBE\u4EE4\u6E2F", en: "Darling Harbour", lat: -33.8708, lon: 151.2023 }
+  { id: "darling-harbour", zh: "\u8FBE\u4EE4\u6E2F", en: "Darling Harbour", lat: -33.8708, lon: 151.2023 },
+  { id: "opera-house", zh: "\u6089\u5C3C\u6B4C\u5267\u9662", en: "Sydney Opera House", lat: -33.858, lon: 151.2148 },
+  // Placeholder shop on the East Circular Quay promenade (see jewelry.ts); beam stands on the promenade in front.
+  { id: "jewelry-studio", zh: "\u73E0\u5B9D\u5DE5\u4F5C\u5BA4", en: "Jewelry Studio", lat: -33.859709, lon: 151.212656 }
 ];
 const CHECKIN_RADIUS = 40;
 class Tour {

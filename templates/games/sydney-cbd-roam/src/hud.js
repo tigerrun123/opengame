@@ -14,10 +14,15 @@ class Hud {
     __publicField(this, "ctx", this.minimap.getContext("2d"));
     __publicField(this, "world");
     __publicField(this, "target", null);
+    __publicField(this, "store", null);
     this.world = world;
   }
   setTarget(p) {
     this.target = p;
+  }
+  /** Jewellery store marker: a pink diamond, always shown (pinned to the rim when off-map). */
+  setStore(p) {
+    this.store = p;
   }
   setMode(driving) {
     this.modeEl.textContent = driving ? t("driving") : t("onFoot");
@@ -95,6 +100,30 @@ class Hud {
       ctx.arc((x + dx) * scale, (z + dz) * scale, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    }
+    if (this.store) {
+      let dx = this.store.x - x, dz = this.store.z - z;
+      const maxD = (radius - 12) / scale, d = Math.hypot(dx, dz);
+      if (d > maxD) {
+        dx *= maxD / d;
+        dz *= maxD / d;
+      }
+      const sx = (x + dx) * scale, sz = (z + dz) * scale;
+      ctx.save();
+      ctx.translate(sx, sz);
+      ctx.rotate(heading);
+      ctx.fillStyle = "#ff6fb1";
+      ctx.strokeStyle = "#3a0b22";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(7, -2);
+      ctx.lineTo(0, 9);
+      ctx.lineTo(-7, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
     ctx.save();
