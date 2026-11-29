@@ -47,17 +47,17 @@ function makeRenderer() {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.setClearColor(9353171, 1);
+  renderer.setClearColor(10471652, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.5;
   return renderer;
 }
 function makeSky() {
   const uniforms = {
-    topColor: { value: new THREE.Color("#6ea6d4") },
-    midColor: { value: new THREE.Color("#c8dbea") },
-    bottomColor: { value: new THREE.Color("#f0c48a") }
+    topColor: { value: new THREE.Color("#7eb6e4") },
+    midColor: { value: new THREE.Color("#d4e6f4") },
+    bottomColor: { value: new THREE.Color("#f3d2a0") }
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -88,9 +88,26 @@ function makeSky() {
   return new THREE.Mesh(new THREE.SphereGeometry(1800, 24, 16), mat);
 }
 function makeSun() {
-  const sun = new THREE.DirectionalLight(16769200, 1.85);
-  sun.position.set(-420, 280, 180);
+  const sun = new THREE.DirectionalLight(16773332, 2.2);
+  sun.position.set(-380, 420, 160);
   return sun;
+}
+function makeDayEnv(renderer, sky, sunPos) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.add(sky.clone());
+  const sunBall = new THREE.Mesh(
+    new THREE.SphereGeometry(110, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 16774880 })
+  );
+  sunBall.position.copy(sunPos);
+  envScene.add(sunBall);
+  const tex = pmrem.fromScene(envScene, 0, 0.1, 2500).texture;
+  sunBall.geometry.dispose();
+  sunBall.material.dispose();
+  envScene.clear();
+  pmrem.dispose();
+  return tex;
 }
 async function boot() {
   const loaderSub = loader.querySelector(".loader-sub");
@@ -98,18 +115,20 @@ async function boot() {
   setupTouch();
   const renderer = makeRenderer();
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#8eb7d3");
-  scene.fog = new THREE.Fog(12046304, 220, 1650);
+  scene.background = new THREE.Color("#9fc8e4");
+  scene.fog = new THREE.Fog(12967146, 300, 1900);
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 4e3);
   camera.position.set(0, 8, 16);
-  const hemi = new THREE.HemisphereLight(12047600, 6969920, 0.85);
+  const hemi = new THREE.HemisphereLight(13691130, 9075292, 1.2);
   const sun = makeSun();
-  const amb = new THREE.AmbientLight(16773853, 0.28);
+  const amb = new THREE.AmbientLight(15660287, 0.5);
   scene.add(hemi);
   scene.add(sun);
   scene.add(amb);
   const sky = makeSky();
   scene.add(sky);
+  scene.environment = makeDayEnv(renderer, sky, sun.position);
+  scene.environmentIntensity = 1.05;
   const data = await loadCity((d, total) => loaderSub.textContent = t("loadingChunk", { d, t: total }));
   loaderSub.textContent = t("building");
   await new Promise((r) => setTimeout(r, 0));
@@ -319,7 +338,7 @@ async function boot() {
       const look = project(151.2095, -33.8665);
       camera.position.set(40, 420, -620);
       camera.lookAt(look.x, 40, look.z);
-      if (!night) scene.fog = new THREE.Fog(12966118, 400, 2800);
+      if (!night) scene.fog = new THREE.Fog(13690096, 480, 3e3);
       return;
     }
     if (shot === "drive") {

@@ -122,24 +122,29 @@ function classifyFacade(feature) {
   if (!wall) {
     if (isOpera || heritage) wall = "sandstone";
     else if (PLAIN_TYPES.has(typ) || typ === "roof") wall = "concrete";
-    else if (h >= 80 || levels >= 22) wall = "glass";
-    else if (TOWER_TYPES.has(typ) && h >= 48) wall = "glass";
-    else if (h >= 28 || levels >= 9 || TOWER_TYPES.has(typ) && h >= 20) wall = u < 0.45 ? "glass" : "office";
+    else if (h >= 80 || levels >= 22) wall = u < 0.5 ? "glass" : u < 0.82 ? "modern" : "office";
+    else if (TOWER_TYPES.has(typ) && h >= 48) wall = u < 0.4 ? "glass" : u < 0.75 ? "modern" : "office";
+    else if (h >= 28 || levels >= 9 || TOWER_TYPES.has(typ) && h >= 20)
+      wall = u < 0.28 ? "glass" : u < 0.62 ? "modern" : "office";
     else if (BRICK_TYPES.has(typ)) wall = "brick";
     else if (typ === "apartments" && h >= 16) wall = u < 0.5 ? "office" : "modern";
     else if (MODERN_TYPES.has(typ)) wall = typ === "retail" ? h >= 16 ? "modern" : "brick" : "modern";
     else if (h >= 16) wall = u < 0.35 ? "office" : u < 0.7 ? "modern" : "sandstone";
     else wall = u < 0.42 ? "brick" : u < 0.78 ? "sandstone" : "modern";
   }
-  if ((h >= 80 || levels >= 22) && wall === "brick") wall = "glass";
+  if ((h >= 80 || levels >= 22) && wall === "brick") wall = u < 0.5 ? "glass" : "modern";
   const tileRoof = wall === "sandstone" || wall === "brick" || typ === "church" || typ === "terrace" || typ === "house" || p.roofMaterial && /tile|tiles|roof_tiles|slate/.test(p.roofMaterial);
   const roof = tileRoof && h < 40 ? "tiles" : "concrete";
   const shop = !isOpera && wall !== "sandstone" && wall !== "concrete" && h >= SHOP_H + 3 && (SHOP_TYPES.has(typ) || SHOP_AMENITY.test(amenity) || typ === "apartments");
   const tint = new THREE.Color();
-  const shade = 0.9 + u * 0.16;
-  if (wall === "glass") tint.setRGB(0.92 + u * 0.1, 0.95, 1 * shade);
-  else if (wall === "sandstone") tint.setRGB(1.02 * shade, 0.98 * shade, 0.92 * shade);
-  else tint.setRGB(shade, shade, shade);
+  if (wall === "glass") {
+    if (u < 0.5) tint.setRGB(0.94, 1.05, 1.14);
+    else tint.setRGB(1.1, 1.12, 1.16);
+  } else if (wall === "modern") tint.setRGB(1.08, 1.1, 1.1);
+  else if (wall === "office") tint.setRGB(1.1, 1.08, 1.04);
+  else if (wall === "sandstone") tint.setRGB(1.14, 1.04, 0.88);
+  else if (wall === "brick") tint.setRGB(1.08, 0.98, 0.94);
+  else tint.setRGB(1.04, 1.04, 1.02);
   return { wall, roof, shop, tint };
 }
 function texUrl(file) {
@@ -162,7 +167,7 @@ async function loadTex(file, srgb, anisotropy) {
     return null;
   }
 }
-const EMISSIVE_DAY = 0.22;
+const EMISSIVE_DAY = 0;
 const EMISSIVE_NIGHT = 1.05;
 async function loadFacadeMaterials(anisotropy = 8) {
   const make = async (key, opts) => {
@@ -177,23 +182,24 @@ async function loadFacadeMaterials(anisotropy = 8) {
       vertexColors: true,
       emissive: emissiveMap ? new THREE.Color(16773576) : 0,
       emissiveMap: emissiveMap ?? void 0,
-      emissiveIntensity: emissiveMap ? EMISSIVE_DAY : 0,
-      envMapIntensity: 0.6
+      // Daytime default is unlit glass; ?night=1 turns lamps on via setFacadeNight.
+      emissiveIntensity: 0,
+      envMapIntensity: opts.env ?? 0.4
     });
   };
   const walls = {
-    glass: await make("glass", { metalness: 0.32, roughness: 0.16, emissive: true }),
-    office: await make("office", { metalness: 0.08, roughness: 0.42, emissive: true }),
-    modern: await make("modern", { metalness: 0.12, roughness: 0.28, emissive: true }),
-    sandstone: await make("sandstone", { metalness: 0, roughness: 0.74, emissive: true }),
-    brick: await make("brick", { metalness: 0, roughness: 0.82, emissive: true }),
-    concrete: await make("concrete", { metalness: 0, roughness: 0.72 })
+    glass: await make("glass", { metalness: 0.58, roughness: 0.12, emissive: true, env: 1.45 }),
+    office: await make("office", { metalness: 0.06, roughness: 0.48, emissive: true, env: 0.5 }),
+    modern: await make("modern", { metalness: 0.22, roughness: 0.2, emissive: true, env: 1.05 }),
+    sandstone: await make("sandstone", { metalness: 0, roughness: 0.7, emissive: true, env: 0.28 }),
+    brick: await make("brick", { metalness: 0, roughness: 0.8, emissive: true, env: 0.22 }),
+    concrete: await make("concrete", { metalness: 0, roughness: 0.72, env: 0.3 })
   };
   const roofs = {
-    tiles: await make("roof-tiles", { metalness: 0, roughness: 0.84 }),
-    concrete: await make("roof-concrete", { metalness: 0.02, roughness: 0.78 })
+    tiles: await make("roof-tiles", { metalness: 0, roughness: 0.84, env: 0.2 }),
+    concrete: await make("roof-concrete", { metalness: 0.02, roughness: 0.78, env: 0.25 })
   };
-  const shop = await make("shop", { metalness: 0.28, roughness: 0.22 });
+  const shop = await make("shop", { metalness: 0.25, roughness: 0.28, env: 0.7 });
   const all = [...Object.values(walls), ...Object.values(roofs), shop];
   return { walls, roofs, shop, all };
 }

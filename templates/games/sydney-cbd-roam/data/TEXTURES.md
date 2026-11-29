@@ -4,13 +4,13 @@ All maps are 1024×1024 WebP, CC0 or original composites of CC0 sources. Total s
 
 | File | Role | Source | Licence |
 |---|---|---|---|
-| `facade-glass.webp` | Tall curtain-wall offices | [ambientCG Facade002](https://ambientcg.com/a/Facade002) Colour | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `facade-glass-emissive.webp` | Lit-window mask | Same, official Emission map | CC0 1.0 |
-| `facade-office.webp` | Mid-rise masonry + windows | [ambientCG Facade018A](https://ambientcg.com/a/Facade018A) Colour | CC0 1.0 |
+| `facade-glass.webp` | Tall curtain-wall offices (daytime sky-blue/teal glass, light silver mullions) | Original tileable drawing (not a copy of any game asset) | CC0 |
+| `facade-glass-emissive.webp` | Lit-window mask used only with `?night=1` | Original, aligned to the same grid | CC0 |
+| `facade-office.webp` | Mid-rise light stone/concrete + windows | [ambientCG Facade018A](https://ambientcg.com/a/Facade018A) Colour, brightened | CC0 1.0 (derivative) |
 | `facade-office-emissive.webp` | Lit-window mask | Derived from the Colour map (dark panes) | CC0 1.0 (derivative) |
-| `facade-modern.webp` | White-mullion mid-rise | [ambientCG Facade006](https://ambientcg.com/a/Facade006) Colour | CC0 1.0 |
+| `facade-modern.webp` | White-mullion mid-rise | [ambientCG Facade006](https://ambientcg.com/a/Facade006) Colour, brightened | CC0 1.0 (derivative) |
 | `facade-modern-emissive.webp` | Lit-window mask | Derived from the Colour map | CC0 1.0 (derivative) |
-| `facade-sandstone.webp` | Sydney yellow-block + heritage windows | [ambientCG Bricks084](https://ambientcg.com/a/Bricks084) Colour, colour-graded and window grid composited | CC0 1.0 (derivative) |
+| `facade-sandstone.webp` | Warm honey Sydney yellow-block + heritage windows | [ambientCG Bricks084](https://ambientcg.com/a/Bricks084) Colour, graded toward honey and window grid composited | CC0 1.0 (derivative) |
 | `facade-sandstone-emissive.webp` | Lit-window mask | Original composite | CC0 |
 | `facade-brick.webp` | Red brick terraces + windows | [ambientCG Bricks097](https://ambientcg.com/a/Bricks097) Colour, window grid composited | CC0 1.0 (derivative) |
 | `facade-brick-emissive.webp` | Lit-window mask | Original composite | CC0 |

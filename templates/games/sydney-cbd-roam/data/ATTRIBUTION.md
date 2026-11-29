@@ -17,7 +17,7 @@ and keep the attribution "© OpenStreetMap contributors" visible.
 # Facade textures
 
 Building wall and roof skins in `textures/` are CC0 materials from https://ambientcg.com
-(Facade002, Facade018A, Facade006, Bricks084, Bricks097, Concrete046, RoofingTiles011A,
-RoofingTiles013A) plus original CC0 composites (window punches, shopfront, emissive masks).
+(Facade018A, Facade006, Bricks084, Bricks097, Concrete046, RoofingTiles011A,
+RoofingTiles013A) plus original CC0 composites (daytime glass curtain wall, window punches, shopfront, emissive masks used only at night).
 See `TEXTURES.md` for the full file-by-file list. They are not copies of any copyrighted
 game asset, and they are not Google Photorealistic 3D Tiles.
