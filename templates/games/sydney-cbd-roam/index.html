@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>Sydney CBD Roam — Landmark Tour</title>
+    <meta name="description" content="Drive and walk a 3D Sydney CBD generated from OpenStreetMap data and check in at ten landmarks." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="loader">
+      <div class="loader-card">
+        <div class="loader-kicker">OpenStreetMap · Three.js</div>
+        <div class="loader-title">Sydney CBD</div>
+        <div class="loader-sub">Loading…</div>
+      </div>
+    </div>
+    <canvas id="view"></canvas>
+    <div id="hud" hidden>
+      <div class="hud-top-left">
+        <div class="brand">Sydney CBD Roam</div>
+        <div class="place">Sydney CBD</div>
+        <div id="mode-label" class="mode">DRIVING</div>
+        <div class="tour">
+          <div class="tour-head"><span id="tour-title">Landmark Tour</span> <b id="tour-count">0/10</b> <span id="tour-time">0:00</span></div>
+          <div id="tour-next" class="tour-next"></div>
+        </div>
+      </div>
+      <div class="hud-top-right">
+        <canvas id="minimap" width="220" height="220"></canvas>
+      </div>
+      <div class="hud-bottom-left">
+        <div class="speed-wrap">
+          <span id="speed">0</span>
+          <span class="unit">km/h</span>
+        </div>
+        <div id="street-name" class="street"></div>
+      </div>
+      <div class="hud-bottom-center">
+        <div id="hints" class="hints"></div>
+      </div>
+      <div id="toast" class="toast" hidden></div>
+      <div class="attribution">Map data © OpenStreetMap contributors · ODbL · openstreetmap.org/copyright</div>
+    </div>
+    <div id="touch" class="touch" hidden>
+      <div class="touch-pad">
+        <button data-key="ArrowUp" class="t-up" aria-label="forward">▲</button>
+        <button data-key="ArrowLeft" class="t-left" aria-label="left">◀</button>
+        <button data-key="ArrowRight" class="t-right" aria-label="right">▶</button>
+        <button data-key="ArrowDown" class="t-down" aria-label="back">▼</button>
+      </div>
+      <div class="touch-actions">
+        <button data-key="Space" aria-label="brake">■</button>
+        <button data-key="KeyF" aria-label="enter or exit car">F</button>
+      </div>
+    </div>
+    <div id="win" class="win" hidden>
+      <div class="win-card">
+        <h1 id="win-title">Tour complete!</h1>
+        <p id="win-body"></p>
+        <div class="win-actions"><button id="restart">Play again</button><button id="keep">Keep roaming</button></div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

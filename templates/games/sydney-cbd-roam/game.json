@@ -1,0 +1,27 @@
+{
+  "id": "sydney-cbd-roam",
+  "title": "Sydney CBD Roam",
+  "description": "Drive and walk a real-scale 3D Sydney CBD generated from OpenStreetMap data. Find ten landmarks — Town Hall, QVB, Circular Quay and more — on the Landmark Tour, or just roam the city.",
+  "genre": "racing",
+  "style": "3d",
+  "setting": "modern",
+  "multiplayer": false,
+  "maxPlayers": 1,
+  "status": "published",
+  "cover": "cover.webp",
+  "entry": "index.html",
+  "controls": "WASD / arrows drive or walk · Space brake · F get in / out of the car · click then mouse to look on foot · Shift run · R restart tour · touch buttons on phones",
+  "plays": 0,
+  "likes": 0,
+  "dislikes": 0,
+  "createdAt": "2026-11-29T00:00:00.000Z",
+  "updatedAt": "2026-11-29T00:00:00.000Z",
+  "i18n": {
+    "zh-CN": {
+      "title": "悉尼 CBD 漫游",
+      "description": "在按 OpenStreetMap 真实数据生成的 3D 悉尼市中心开车、步行。完成地标巡游，打卡市政厅、维多利亚女王大厦、环形码头等十个地标，或者自由漫游整座城市。",
+      "controls": "WASD / 方向键 驾驶或行走 · 空格 刹车 · F 上车 / 下车 · 步行时点击画面后用鼠标转视角 · Shift 奔跑 · R 重新开始巡游 · 手机支持触屏按钮"
+    }
+  },
+  "orientation": "landscape"
+}

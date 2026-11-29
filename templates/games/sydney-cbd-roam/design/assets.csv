@@ -1,0 +1,6 @@
+path,kind,source,license,notes
+cover.webp,image,captured from the game (aerial view) + title overlay,same as template,640x360
+data/city.json,data,OpenStreetMap contributors,ODbL-1.0,manifest + attribution
+data/city-0.json..city-4.json,data,OpenStreetMap contributors,ODbL-1.0,"buildings, roads, parks, water"
+vendor/three.module.min.js,code,three.js r170,MIT,from OpenGame game-kits/vendor
+vendor/BufferGeometryUtils.js,code,three.js r170 addons,MIT,from OpenGame game-kits/vendor
